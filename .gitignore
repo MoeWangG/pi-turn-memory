@@ -1,0 +1,9 @@
+data/
+logs/
+__pycache__/
+*.pyc
+*.npz
+*.jsonl
+.DS_Store
+node_modules/
+.venv/
