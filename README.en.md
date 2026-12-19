@@ -1,6 +1,6 @@
 # pi-turn-memory
 
-**What you agreed on last week, it still knows this week.** Cross-session episodic memory for [pi](https://pi.dev) — every turn becomes a card, and when you ask something later, the relevant old conversations come back with it.
+**Open a new window — it still remembers what you talked about.** Cross-session memory for [pi](https://pi.dev): every turn becomes a card (your words + a one-line summary), and the relevant ones come back automatically the next time you ask — quietly, in the background.
 
 [中文](README.md) · English
 
@@ -10,25 +10,32 @@
 
 ## After you install it
 
-- **No more re-explaining.** Ask "what was that plan we picked?" in a brand-new window — it answers, with the date and the project it came from.
-- **Remembering only the conclusion is enough.** Different wording, half-forgotten details — the summary card covers it.
-- **You get a nudge before context rots.** The footer always shows `session 32 turns · ctx 88k/128k 69% · 24k to compact · ⚠ consider /new`.
-- **Nothing to maintain.** No tagging, no notes, no manual saving. Cards go in automatically after every turn.
-- **Out of your way.** Recall is silently injected into the system prompt: at most 2 storylines + 3 cards, ~1100 chars. Nothing relevant → nothing injected.
+You used to re-explain everything in a new window. Now you just ask:
+
+> **You**: what was that plan we picked before?
+> **It**: last Wednesday, in the "pi-turn-memory" project: plan A — get it working first, then switch.
+>
+> *(Not a better memory. That card was simply pulled in with your question.)*
+
+- **New windows pick up where you left off.** Ask about last week's decision in a fresh window — it answers, with the date and the project.
+- **Remembering only the conclusion is enough.** Different wording, half-forgotten details — the summary on the card covers it.
+- **You get a nudge when a session drifts.** The footer always shows `session 32 turns · ctx 88k/128k 69% · 24k to compact · ⚠ consider /new`.
+- **Nothing to maintain.** No tagging, no notes, no manual saving. Cards go in after every turn.
+- **Out of your way.** At most 2 storylines + 3 cards (~1100 chars) injected silently into the system prompt; nothing relevant → nothing injected.
 
 On 48 real questions: **the turn you meant showed up within the top 5 in 94% of cases, at rank 1 in 79%**. Recall takes < 100ms.
 
 ---
 
-## What you're losing right now
+## Is this for you?
 
-| Pain | What it actually looks like |
-|---|---|
-| **Afraid to lose context** | Open a new session and half an hour of background just evaporates. Either repeat it, or stretch one session forever |
-| **Wrong context poisons the answer** | Pull in an unrelated old topic and the answer drifts. We measured it: prefixing a question with 3 unrelated old turns (+569 tokens) made **57% of answers worse** |
-| **Wasted time** | Ctrl+F can't find it → it doesn't exist. You don't remember the keyword or the date; 20 jsonl files to dig through |
-| **Worse results** | Wrong context is worse than none — the model confidently invents ("dragged off by an old topic, made up an architecture rewrite") |
-| **It isn't cheap either** | A real session averages **50k tokens of context per call**, half of it topics that were finished long ago |
+- You're 40 turns deep in one window and afraid to close it — you know the background dies with it
+- Or the opposite: you dump everything into one session, and it gets slower, pricier and driftier
+- Finding an old conversation is luck: no keyword, no date — 20 jsonl files to eyeball
+- Even when you find it, pasting the wrong part poisons the answer — we measured: 3 unrelated old turns (+569 tokens) made **57% of answers worse**
+- Pasting the whole thing isn't cheap either: a real session averages **50k tokens of context per call**, half of it topics that were done long ago
+
+**It's not how you talk to AI. It just has no "last time".**
 
 `pi-memory` stores *semantic* memory (facts, preferences, decisions). pi-turn-memory stores *episodic* memory (what we talked about, where we left it). They coexist fine.
 
