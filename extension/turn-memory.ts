@@ -81,7 +81,6 @@ const RECENCY_ALPHA = Number(process.env.PTM_RECENCY_ALPHA ?? 0.03);
 const RECENCY_TAU_DAYS = Number(process.env.PTM_RECENCY_TAU ?? 1);
 // B. 时间意图通道：查询带「刚刚/继续/上次/昨天…」时额外走时间优先召回（见 timeLaneHits）
 const TIME_TOP_K = 2;
-const TIME_ALPHA = Number(process.env.PTM_TIME_ALPHA ?? 0.12); // 「上次/上回」用的强时间加权
 const TIME_DAY_MIN_COS = 0.35; // 时间窗内放宽余弦门槛（「昨天聊了什么」本身余弦就低）
 
 // Phase 3：session 内话题漂移检测（只提示，不自动改 context）
@@ -355,17 +354,24 @@ async function recall(query: string, k = TOP_K): Promise<Array<{ rec: TurnRec; s
 
 // ---------- 时间：相对时间 + 时间意图 ----------
 
+/** 当前时间；PTM_NOW 可覆盖（eval 回放冻结快照时用） */
+function nowMs(): number {
+  const v = process.env.PTM_NOW;
+  const t = v ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? t : Date.now();
+}
+
 function recencyBonus(ts: string): number {
   const t = Date.parse(ts);
   if (!Number.isFinite(t)) return 0;
-  const ageDays = Math.max(0, (Date.now() - t) / 86_400_000);
+  const ageDays = Math.max(0, (nowMs() - t) / 86_400_000);
   return Math.exp(-ageDays / RECENCY_TAU_DAYS);
 }
 
 /** C. 相对时间：刚刚 / 3 分钟前 / 2 小时前 / 昨天 / 5 天前 / 2026-12-01 */
 function fmtRelTime(ts: string): string {
   const t = Date.parse(ts);
-  const diff = Date.now() - t;
+  const diff = nowMs() - t;
   if (!Number.isFinite(t) || diff < 0) return ts ? ts.slice(0, 10) : "";
   if (diff < 60_000) return "刚刚";
   if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`;
@@ -392,7 +398,7 @@ function detectTimeIntent(q: string): TimeIntent | null {
   if (!s) return null;
   if (RESUME_RE.test(s)) return { kind: "resume", label: "刚刚/继续" };
   if (PAST_RE.test(s)) return { kind: "past", label: "上次" };
-  const now = new Date();
+  const now = new Date(nowMs());
   const t0 = dayStart(now);
   const md = s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/);
   if (md) {
@@ -405,7 +411,7 @@ function detectTimeIntent(q: string): TimeIntent | null {
   if (/今天|今日/.test(s)) return { kind: "day", label: "今天", from: t0, to: t0 + 86_400_000 };
   if (/上周|上星期/.test(s)) return { kind: "day", label: "上周", from: t0 - 7 * 86_400_000, to: t0 };
   if (/这周|本周/.test(s)) return { kind: "day", label: "本周", from: t0 - 6 * 86_400_000, to: t0 + 86_400_000 };
-  if (/最近|前几天/.test(s)) return { kind: "day", label: "最近7天", from: t0 - 7 * 86_400_000, to: Date.now() + 86_400_000 };
+  if (/最近|前几天/.test(s)) return { kind: "day", label: "最近7天", from: t0 - 7 * 86_400_000, to: nowMs() + 86_400_000 };
   return null;
 }
 
@@ -454,23 +460,24 @@ function timeLaneHits(nq: Float32Array, intent: TimeIntent, excludeSession: stri
     return recentCards(excludeSession, k).map((rec) => ({ rec, score: cosOf(rec.id), lane: "recent" as const }));
   }
   if (intent.kind === "past") {
-    // 「上次/上回」：强时间加权的余弦（有点话题指向又不至于翻出 100 天前的）
-    const now = Date.now();
-    const out: Array<Hit & { adj: number }> = [];
-    for (const [id, v] of vecs ?? []) {
-      const rec = turns.get(id);
-      if (!rec || rec.session_id === excludeSession) continue;
-      const cos = dot(nq, v);
-      if (cos < TIME_DAY_MIN_COS) continue;
-      const ageDays = Math.max(0, (now - Date.parse(rec.ts)) / 86_400_000);
-      out.push({ rec, score: cos, lane: "recent", adj: cos + TIME_ALPHA * Math.exp(-ageDays / RECENCY_TAU_DAYS) });
-    }
-    out.sort((a, b) => b.adj - a.adj);
-    return out.slice(0, k).map(({ rec, score, lane }) => ({ rec, score, lane }));
+    // 「上次/上回」= 上一个会话：第 1 条固定给上一会话的最后一张卡（没主题词也对），
+    // 剩余名额在最近 2 个会话里按余弦挑（「上次那个方案」能定位到具体那张）
+    const recent = recentCards(excludeSession, 2);
+    if (!recent.length) return [];
+    const head = recent[0];
+    const sessions = new Set(recent.map((r) => r.session_id));
+    const rest = [...(turns.values() ?? [])]
+      .filter((r) => sessions.has(r.session_id) && r.id !== head.id)
+      .map((rec) => ({ rec, cos: cosOf(rec.id) }))
+      .filter((x) => x.cos >= TIME_DAY_MIN_COS)
+      .sort((a, b) => b.cos - a.cos)
+      .slice(0, Math.max(0, k - 1))
+      .map((x) => ({ rec: x.rec, score: x.cos, lane: "recent" as const }));
+    return [{ rec: head, score: cosOf(head.id), lane: "recent" as const }, ...rest];
   }
   // 绝对时间窗（今天/昨天/上周/N月N日）：窗内按余弦排，窗内没主题词就按时间
   const from = intent.from ?? 0;
-  const to = intent.to ?? Date.now() + 86_400_000;
+  const to = intent.to ?? nowMs() + 86_400_000;
   const inWin: Array<Hit & { adj: number }> = [];
   for (const [id, v] of vecs ?? []) {
     const rec = turns.get(id);
