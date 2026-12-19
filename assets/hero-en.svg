@@ -1,78 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="-apple-system, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
-  <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#8a94a6"/>
-    </marker>
-    <marker id="arGood" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#2f7d5b"/>
-    </marker>
-  </defs>
-
   <rect width="1200" height="640" fill="#ffffff"/>
 
-  <!-- header -->
-  <text x="56" y="66" font-size="30" font-weight="700" fill="#1f2430">pi-turn-memory</text>
-  <text x="56" y="102" font-size="19" fill="#5b657a">What you agreed on last week, it still knows this week.</text>
+  <!-- ================= left: before ================= -->
+  <text x="56" y="56" font-size="22" font-weight="700" fill="#9a4a42">Before · without it</text>
 
-  <!-- ================= row 1 : without ================= -->
-  <text x="56" y="160" font-size="17" font-weight="600" fill="#9aa3b2">Without it</text>
+  <rect x="56" y="76" width="500" height="74" rx="12" fill="#f4f6fa" stroke="#d9dfea"/>
+  <text x="76" y="104" font-size="15" font-weight="600" fill="#5b657a">Last week · one window, 40 turns deep</text>
+  <text x="76" y="130" font-size="15" fill="#7b8698">You: let's go with plan A　Agent: done, plan A it is</text>
 
-  <rect x="56" y="176" width="280" height="118" rx="14" fill="#f4f6fa" stroke="#d9dfea"/>
-  <text x="76" y="204" font-size="15" font-weight="600" fill="#5b657a">Session A · last week</text>
-  <text x="76" y="232" font-size="16" fill="#1f2430">You: let's go with plan A</text>
-  <text x="76" y="258" font-size="16" fill="#1f2430">Agent: done, plan A it is</text>
-  <text x="76" y="280" font-size="14" fill="#9aa3b2">(40 turns in)</text>
+  <line x1="306" y1="152" x2="306" y2="188" stroke="#c3cad8" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="318" y="176" font-size="14" fill="#9aa3b2">window closed</text>
 
-  <line x1="346" y1="235" x2="404" y2="235" stroke="#c3cad8" stroke-width="2" stroke-dasharray="6 6"/>
-  <text x="375" y="222" font-size="14" fill="#c0392b" text-anchor="middle">✕</text>
-  <text x="375" y="258" font-size="13" fill="#9aa3b2" text-anchor="middle">wiped</text>
+  <rect x="216" y="200" width="340" height="48" rx="14" fill="#eef2f8" stroke="#d9dfea"/>
+  <text x="234" y="230" font-size="16" fill="#1f2430">what was that plan we picked before?</text>
 
-  <rect x="414" y="176" width="730" height="118" rx="14" fill="#fdf3f2" stroke="#f0c8c4"/>
-  <text x="434" y="204" font-size="15" font-weight="600" fill="#a5463c">Session B · today (a fresh window)</text>
-  <text x="434" y="232" font-size="16" fill="#1f2430">You: what was that plan we picked before?</text>
-  <text x="434" y="258" font-size="16" fill="#8a3c33">Agent: which plan? I have no context here — please re-explain…</text>
-  <text x="434" y="282" font-size="14" fill="#9aa3b2">You either paste the whole background again, or dig through 20 jsonl files</text>
+  <rect x="56" y="262" width="500" height="104" rx="14" fill="#fdf3f2" stroke="#f0c8c4"/>
+  <text x="76" y="292" font-size="15" font-weight="600" fill="#a5463c">Agent</text>
+  <text x="76" y="320" font-size="16" fill="#8a3c33">Which plan? I have no context here —</text>
+  <text x="76" y="346" font-size="16" fill="#8a3c33">please re-explain…</text>
 
-  <!-- ================= row 2 : with ================= -->
-  <text x="56" y="342" font-size="17" font-weight="600" fill="#2f7d5b">With pi-turn-memory</text>
+  <text x="56" y="404" font-size="15" fill="#7b8698">So you either re-explain half an hour of</text>
+  <text x="56" y="430" font-size="15" fill="#7b8698">background, or dig through 20 jsonl files.</text>
 
-  <rect x="56" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="72" y="390" font-size="15" font-weight="600" fill="#2f7d5b">Every turn</text>
-  <text x="72" y="418" font-size="15" fill="#1f2430">your question</text>
-  <text x="72" y="442" font-size="15" fill="#1f2430">agent's answer</text>
-  <text x="72" y="464" font-size="13" fill="#9aa3b2">tool output dropped</text>
-  <line x1="256" y1="418" x2="288" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <!-- divider -->
+  <line x1="600" y1="40" x2="600" y2="452" stroke="#e1e7f0" stroke-width="2"/>
 
-  <rect x="292" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="308" y="390" font-size="15" font-weight="600" fill="#2f7d5b">A card</text>
-  <text x="308" y="418" font-size="15" fill="#1f2430">your words</text>
-  <text x="308" y="442" font-size="15" fill="#1f2430">+ self-contained summary</text>
-  <text x="308" y="464" font-size="13" fill="#9aa3b2">60–120 chars</text>
-  <line x1="492" y1="418" x2="524" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <!-- ================= right: after ================= -->
+  <text x="632" y="56" font-size="22" font-weight="700" fill="#2f7d5b">After · with pi-turn-memory</text>
 
-  <rect x="528" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="544" y="390" font-size="15" font-weight="600" fill="#2f7d5b">Vector index</text>
-  <text x="544" y="418" font-size="15" fill="#1f2430">words + summary</text>
-  <text x="544" y="442" font-size="15" fill="#1f2430">embedded together</text>
-  <text x="544" y="464" font-size="13" fill="#9aa3b2">bge-m3</text>
-  <line x1="728" y1="418" x2="760" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <rect x="632" y="76" width="500" height="44" rx="12" fill="#f2f8f4" stroke="#bfdfcd"/>
+  <text x="652" y="104" font-size="15" font-weight="600" fill="#2f7d5b">Today · a brand-new window</text>
 
-  <rect x="764" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="780" y="390" font-size="15" font-weight="600" fill="#2f7d5b">Next question</text>
-  <text x="780" y="418" font-size="15" fill="#1f2430">auto recall top-3</text>
-  <text x="780" y="442" font-size="15" fill="#1f2430">inject into system prompt</text>
-  <text x="780" y="464" font-size="13" fill="#9aa3b2">≤ 1100 chars · &lt;100ms</text>
-  <line x1="964" y1="418" x2="996" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <rect x="792" y="136" width="340" height="48" rx="14" fill="#eef2f8" stroke="#d9dfea"/>
+  <text x="810" y="166" font-size="16" fill="#1f2430">what was that plan we picked before?</text>
 
-  <rect x="1000" y="362" width="144" height="112" rx="14" fill="#e8f4ec" stroke="#8fc3a4"/>
-  <text x="1016" y="390" font-size="15" font-weight="600" fill="#1f6b46">It picks up</text>
-  <text x="1016" y="418" font-size="15" fill="#1f2430">last week's plan</text>
-  <text x="1016" y="442" font-size="15" fill="#1f2430">without asking</text>
-  <text x="1016" y="464" font-size="13" fill="#2f7d5b">no re-explaining</text>
+  <rect x="632" y="198" width="500" height="118" rx="14" fill="#e8f4ec" stroke="#8fc3a4"/>
+  <text x="652" y="228" font-size="15" font-weight="600" fill="#1f6b46">Agent</text>
+  <text x="652" y="256" font-size="16" fill="#1f2430">Last Wednesday, in the "pi-turn-memory" project:</text>
+  <text x="652" y="282" font-size="16" fill="#1f2430">plan A — get it working first, then switch.</text>
+  <text x="652" y="304" font-size="14" fill="#2f7d5b">(with the date and the project it came from)</text>
 
-  <rect x="56" y="498" width="1088" height="52" rx="12" fill="#f7f9fc" stroke="#e1e7f0"/>
-  <text x="76" y="530" font-size="16" fill="#3b4456">e.g. in a new session you ask "what was that plan again?" — it answers "plan A", with the date and project it came from</text>
+  <text x="632" y="350" font-size="15" fill="#7b8698">What it remembers:</text>
+  <text x="632" y="378" font-size="15" fill="#1f2430">· last week's decision, and the conclusion</text>
+  <text x="632" y="404" font-size="15" fill="#1f2430">· how a topic evolved over many turns</text>
+  <text x="632" y="430" font-size="15" fill="#1f2430">· a nudge when a session has drifted: time for /new</text>
 
-  <rect x="56" y="566" width="1088" height="54" rx="12" fill="#eef6f1" stroke="#bfdfcd"/>
-  <text x="76" y="599" font-size="17" font-weight="600" fill="#1f6b46">48 real questions: 94% hit in top-5  ·  79% hit at #1  ·  injected text ≤ 1100 chars</text>
+  <!-- ================= bottom metrics ================= -->
+  <rect x="56" y="480" width="1088" height="100" rx="14" fill="#eef6f1" stroke="#bfdfcd"/>
+  <text x="80" y="518" font-size="19" font-weight="600" fill="#1f6b46">48 real questions: the turn you meant showed up in the top 5 94% of the time, at #1 79%</text>
+  <text x="80" y="552" font-size="16" fill="#3b4456">recall &lt; 100ms　·　injected text ≤ 1100 chars　·　nothing relevant → nothing injected</text>
 </svg>

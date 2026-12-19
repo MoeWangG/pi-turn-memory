@@ -1,87 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
-  <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#8a94a6"/>
-    </marker>
-    <marker id="arGood" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#2f7d5b"/>
-    </marker>
-  </defs>
-
   <rect width="1200" height="640" fill="#ffffff"/>
 
-  <!-- header -->
-  <text x="56" y="66" font-size="30" font-weight="700" fill="#1f2430">pi-turn-memory</text>
-  <text x="56" y="102" font-size="19" fill="#5b657a">上一次聊过的事，这一次不用再讲一遍</text>
+  <!-- ================= left: before ================= -->
+  <text x="56" y="56" font-size="22" font-weight="700" fill="#9a4a42">以前 · 没有它</text>
 
-  <!-- ================= row 1 : 没有它 ================= -->
-  <text x="56" y="160" font-size="17" font-weight="600" fill="#9aa3b2">没有它</text>
+  <!-- session A card (small, greyed) -->
+  <rect x="56" y="76" width="500" height="74" rx="12" fill="#f4f6fa" stroke="#d9dfea"/>
+  <text x="76" y="104" font-size="15" font-weight="600" fill="#5b657a">上周 · 一个窗口聊了 40 轮</text>
+  <text x="76" y="130" font-size="15" fill="#7b8698">你：方案就按 A 做吧　助手：好的，定了 A</text>
 
-  <!-- box: 会话 A -->
-  <rect x="56" y="176" width="280" height="118" rx="14" fill="#f4f6fa" stroke="#d9dfea"/>
-  <text x="76" y="204" font-size="15" font-weight="600" fill="#5b657a">会话 A · 上周</text>
-  <text x="76" y="232" font-size="16" fill="#1f2430">你：方案就按 A 做吧</text>
-  <text x="76" y="258" font-size="16" fill="#1f2430">助手：好的，定了 A</text>
-  <text x="76" y="280" font-size="14" fill="#9aa3b2">（聊了 40 轮）</text>
+  <!-- arrow down: closed -->
+  <line x1="306" y1="152" x2="306" y2="188" stroke="#c3cad8" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="318" y="176" font-size="14" fill="#9aa3b2">关掉窗口</text>
 
-  <line x1="346" y1="235" x2="404" y2="235" stroke="#c3cad8" stroke-width="2" stroke-dasharray="6 6"/>
-  <text x="375" y="222" font-size="14" fill="#c0392b" text-anchor="middle">✕</text>
-  <text x="375" y="258" font-size="13" fill="#9aa3b2" text-anchor="middle">清空</text>
+  <!-- user bubble -->
+  <rect x="216" y="200" width="340" height="48" rx="14" fill="#eef2f8" stroke="#d9dfea"/>
+  <text x="234" y="230" font-size="16" fill="#1f2430">之前定的那个方案是什么来着？</text>
 
-  <!-- box: 会话 B -->
-  <rect x="414" y="176" width="730" height="118" rx="14" fill="#fdf3f2" stroke="#f0c8c4"/>
-  <text x="434" y="204" font-size="15" font-weight="600" fill="#a5463c">会话 B · 今天（新开的窗口）</text>
-  <text x="434" y="232" font-size="16" fill="#1f2430">你：之前定的那个方案是什么来着？</text>
-  <text x="434" y="258" font-size="16" fill="#8a3c33">助手：你说的是哪个方案？我这边没有上下文，麻烦再讲一遍…</text>
-  <text x="434" y="282" font-size="14" fill="#9aa3b2">你要么重新贴一遍背景，要么翻 20 个 jsonl 去找当时的原话</text>
+  <!-- assistant bubble -->
+  <rect x="56" y="262" width="500" height="104" rx="14" fill="#fdf3f2" stroke="#f0c8c4"/>
+  <text x="76" y="292" font-size="15" font-weight="600" fill="#a5463c">它</text>
+  <text x="76" y="320" font-size="16" fill="#8a3c33">你说的是哪个方案？我这边没有上下文，</text>
+  <text x="76" y="346" font-size="16" fill="#8a3c33">麻烦再讲一遍…</text>
 
-  <!-- ================= row 2 : 装上之后 ================= -->
-  <text x="56" y="342" font-size="17" font-weight="600" fill="#2f7d5b">装上 pi-turn-memory 之后</text>
+  <text x="56" y="404" font-size="15" fill="#7b8698">结果：要么重讲半小时背景，</text>
+  <text x="56" y="430" font-size="15" fill="#7b8698">要么翻 20 个 jsonl 碰运气。</text>
 
-  <!-- node 1 -->
-  <rect x="56" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="72" y="390" font-size="15" font-weight="600" fill="#2f7d5b">每一轮对话</text>
-  <text x="72" y="418" font-size="15" fill="#1f2430">你的提问</text>
-  <text x="72" y="442" font-size="15" fill="#1f2430">助手的回答</text>
-  <text x="72" y="464" font-size="13" fill="#9aa3b2">tool 结果丢掉</text>
-  <line x1="256" y1="418" x2="288" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <!-- ================= divider ================= -->
+  <line x1="600" y1="40" x2="600" y2="452" stroke="#e1e7f0" stroke-width="2"/>
 
-  <!-- node 2 -->
-  <rect x="292" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="308" y="390" font-size="15" font-weight="600" fill="#2f7d5b">一张卡片</text>
-  <text x="308" y="418" font-size="15" fill="#1f2430">你的原话</text>
-  <text x="308" y="442" font-size="15" fill="#1f2430">+ 自包含摘要</text>
-  <text x="308" y="464" font-size="13" fill="#9aa3b2">60~120 字</text>
-  <line x1="492" y1="418" x2="524" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <!-- ================= right: after ================= -->
+  <text x="632" y="56" font-size="22" font-weight="700" fill="#2f7d5b">现在 · 装上 pi-turn-memory</text>
 
-  <!-- node 3 -->
-  <rect x="528" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="544" y="390" font-size="15" font-weight="600" fill="#2f7d5b">向量索引</text>
-  <text x="544" y="418" font-size="15" fill="#1f2430">原话 + 摘要 一起</text>
-  <text x="544" y="442" font-size="15" fill="#1f2430">embed 成向量</text>
-  <text x="544" y="464" font-size="13" fill="#9aa3b2">bge-m3</text>
-  <line x1="728" y1="418" x2="760" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <!-- new window label -->
+  <rect x="632" y="76" width="500" height="44" rx="12" fill="#f2f8f4" stroke="#bfdfcd"/>
+  <text x="652" y="104" font-size="15" font-weight="600" fill="#2f7d5b">今天 · 新开一个窗口</text>
 
-  <!-- node 4 -->
-  <rect x="764" y="362" width="200" height="112" rx="14" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="780" y="390" font-size="15" font-weight="600" fill="#2f7d5b">新提问时</text>
-  <text x="780" y="418" font-size="15" fill="#1f2430">自动召回 top-3</text>
-  <text x="780" y="442" font-size="15" fill="#1f2430">注入 system prompt</text>
-  <text x="780" y="464" font-size="13" fill="#9aa3b2">≤ 1100 字符 · &lt;100ms</text>
-  <line x1="964" y1="418" x2="996" y2="418" stroke="#2f7d5b" stroke-width="2" marker-end="url(#arGood)"/>
+  <!-- user bubble -->
+  <rect x="792" y="136" width="340" height="48" rx="14" fill="#eef2f8" stroke="#d9dfea"/>
+  <text x="810" y="166" font-size="16" fill="#1f2430">之前定的那个方案是什么来着？</text>
 
-  <!-- node 5 -->
-  <rect x="1000" y="362" width="144" height="112" rx="14" fill="#e8f4ec" stroke="#8fc3a4"/>
-  <text x="1016" y="390" font-size="15" font-weight="600" fill="#1f6b46">接得上</text>
-  <text x="1016" y="418" font-size="15" fill="#1f2430">上周定的方案</text>
-  <text x="1016" y="442" font-size="15" fill="#1f2430">它自己知道</text>
-  <text x="1016" y="464" font-size="13" fill="#2f7d5b">不用再贴背景</text>
+  <!-- assistant bubble -->
+  <rect x="632" y="198" width="500" height="118" rx="14" fill="#e8f4ec" stroke="#8fc3a4"/>
+  <text x="652" y="228" font-size="15" font-weight="600" fill="#1f6b46">它</text>
+  <text x="652" y="256" font-size="16" fill="#1f2430">上周三你在「pi-turn-memory」这个项目里定过：</text>
+  <text x="652" y="282" font-size="16" fill="#1f2430">方案按 A 做，先跑通再换。</text>
+  <text x="652" y="304" font-size="14" fill="#2f7d5b">（还带是哪天、哪个项目说的）</text>
 
-  <!-- example line -->
-  <rect x="56" y="498" width="1088" height="52" rx="12" fill="#f7f9fc" stroke="#e1e7f0"/>
-  <text x="76" y="530" font-size="16" fill="#3b4456">例：新会话里问「之前那个方案是什么来着」→ 模型答出卡片里那句「方案按 A 做，定了」，还带是哪天、哪个项目聊的</text>
+  <text x="632" y="350" font-size="15" fill="#7b8698">它记得的：</text>
+  <text x="632" y="378" font-size="15" fill="#1f2430">· 上周定的方案、当时的结论</text>
+  <text x="632" y="404" font-size="15" fill="#1f2430">· 同一件事聊了几轮、定过什么、改过什么</text>
+  <text x="632" y="430" font-size="15" fill="#1f2430">· 聊串了会提醒你：该 /new 了</text>
 
-  <!-- metrics strip -->
-  <rect x="56" y="566" width="1088" height="54" rx="12" fill="#eef6f1" stroke="#bfdfcd"/>
-  <text x="76" y="599" font-size="17" font-weight="600" fill="#1f6b46">48 条真实提问：前 5 条命中 94%　·　第一条命中 79%　·　注入正文 ≤ 1100 字符</text>
+  <!-- ================= bottom metrics ================= -->
+  <rect x="56" y="480" width="1088" height="100" rx="14" fill="#eef6f1" stroke="#bfdfcd"/>
+  <text x="80" y="518" font-size="19" font-weight="600" fill="#1f6b46">48 条真实提问：该找的那轮对话，前 5 条里出现 94%，第一条就出现 79%</text>
+  <text x="80" y="552" font-size="16" fill="#3b4456">一次召回 &lt; 100ms　·　注入正文 ≤ 1100 字符　·　不相关就不注入（不添乱）</text>
 </svg>

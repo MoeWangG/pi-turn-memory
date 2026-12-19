@@ -1,43 +1,37 @@
 # pi-turn-memory
 
-**Open a new window — it still remembers what you talked about.** Cross-session memory for [pi](https://pi.dev): every turn becomes a card (your words + a one-line summary), and the relevant ones come back automatically the next time you ask — quietly, in the background.
+**Open a new window — it still remembers what you talked about.**
 
 [中文](README.md) · English
 
-<img src="assets/hero-en.svg" alt="Without it the agent has no idea what you agreed on; with it the answer comes with the date and project" width="100%" />
+<img src="assets/hero-en.svg" alt="Before: the agent has no context; after: it answers with the plan you agreed on last week" width="100%" />
 
 ---
 
-## After you install it
+## Before, and after
 
-You used to re-explain everything in a new window. Now you just ask:
+**Before**: you're 40 turns deep in one window and afraid to close it — you know the background dies with it. Close it anyway, and the next morning you ask "what was that plan we picked before?" and get back "which plan? I have no context here — please re-explain".
+
+So you either re-explain half an hour of background, or dig through 20 jsonl files and hope. No keyword, no date — just eyeballs. And even when you find it, pasting the wrong part poisons the answer: we measured that prefixing a question with 3 unrelated old turns (+569 tokens) makes **57% of answers worse**. Pasting the whole thing isn't cheap either — a real session averages **50k tokens of context per call**, half of it topics that were finished long ago.
+
+**After**, you just ask in a fresh window:
 
 > **You**: what was that plan we picked before?
 > **It**: last Wednesday, in the "pi-turn-memory" project: plan A — get it working first, then switch.
->
-> *(Not a better memory. That card was simply pulled in with your question.)*
 
-- **New windows pick up where you left off.** Ask about last week's decision in a fresh window — it answers, with the date and the project.
-- **Remembering only the conclusion is enough.** Different wording, half-forgotten details — the summary on the card covers it.
-- **You get a nudge when a session drifts.** The footer always shows `session 32 turns · ctx 88k/128k 69% · 24k to compact · ⚠ consider /new`.
-- **Nothing to maintain.** No tagging, no notes, no manual saving. Cards go in after every turn.
-- **Out of your way.** At most 2 storylines + 3 cards (~1100 chars) injected silently into the system prompt; nothing relevant → nothing injected.
+*(Not a better memory — that card was simply pulled in with your question.)*
+
+What you get:
+
+- **New windows pick up where you left off** — ask about last week's decision, get the answer with date and project
+- **Remembering only the conclusion is enough** — different wording, half-forgotten details
+- **A nudge when a session drifts** — a permanent footer line: `session 32 turns · ctx 88k/128k 69% · 24k to compact · ⚠ consider /new`
+- **Nothing to maintain** — no tagging, no notes; cards go in after every turn
+- **Out of your way** — at most 2 storylines + 3 cards (~1100 chars) injected silently; nothing relevant → nothing injected
 
 On 48 real questions: **the turn you meant showed up within the top 5 in 94% of cases, at rank 1 in 79%**. Recall takes < 100ms.
 
----
-
-## Is this for you?
-
-- You're 40 turns deep in one window and afraid to close it — you know the background dies with it
-- Or the opposite: you dump everything into one session, and it gets slower, pricier and driftier
-- Finding an old conversation is luck: no keyword, no date — 20 jsonl files to eyeball
-- Even when you find it, pasting the wrong part poisons the answer — we measured: 3 unrelated old turns (+569 tokens) made **57% of answers worse**
-- Pasting the whole thing isn't cheap either: a real session averages **50k tokens of context per call**, half of it topics that were done long ago
-
-**It's not how you talk to AI. It just has no "last time".**
-
-`pi-memory` stores *semantic* memory (facts, preferences, decisions). pi-turn-memory stores *episodic* memory (what we talked about, where we left it). They coexist fine.
+> `pi-memory` stores *semantic* memory (facts / preferences / decisions). pi-turn-memory stores *episodic* memory (what we talked about, where we left it). They coexist fine.
 
 ---
 
@@ -54,7 +48,7 @@ Then type `/reload` in pi (or restart). **That's it.**
 
 Requirements:
 - `pi` in use (the extension goes to `~/.pi/agent/extensions/turn-memory.ts`)
-- LM Studio running with `text-embedding-bge-m3` available (if it isn't loaded, the extension runs `lms load` for you)
+- LM Studio running with `text-embedding-bge-m3` (if it isn't loaded, the extension runs `lms load` for you)
 - Summaries are written after each turn: by default via the deepseek key in `~/.pi/agent/auth.json` (~¥0.005 per turn).
   Want it free? Set `PTM_SUMMARY_BACKEND=lmstudio` (local model, slower) or `=off` (no summaries).
 
@@ -87,7 +81,7 @@ More in [docs/DESIGN.md](docs/DESIGN.md).
 
 ---
 
-## The alternatives we tried (and how we got here)
+## Why it works this way: the alternatives we tried
 
 Same corpus (935 real turns / 205 sessions), same 48 questions with known answers:
 
@@ -108,7 +102,7 @@ Full write-up, numbers and counter-examples: [docs/EXPERIMENTS.md](docs/EXPERIME
 
 ---
 
-## How it works (three lines)
+## How it works
 
 1. After every turn → cut a **card**: your words + a self-contained summary (with bounded previous-turn context) → embed `words + summary`
 2. On your next question → embed it with the same model → recall **storylines** (narrative across turns) and **cards** in parallel → inject the matching summaries into the system prompt
