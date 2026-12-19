@@ -1,41 +1,41 @@
 # pi-turn-memory
 
-**Open a new window — it still remembers what you talked about.**
+**Open a new window — it still knows where you just left off.**
 
-Like talking to an old friend: open a fresh window and they still know how your last few conversations went.
-
-A cross-session **episodic memory** extension for pi (the terminal tool where you talk to a coding agent): every turn becomes a card (your own words + a self-contained summary), and on your next question the relevant old conversations are recalled and slipped into the system prompt without ceremony.
+Cross-session **episodic memory** for pi (the terminal tool where you talk to a coding agent): every turn becomes a card, and the next time you ask, it quietly pulls the related old conversations back in — whether that was five minutes ago or last week, tagged with when it happened ("5 minutes ago · project").
 
 [中文](README.md) · English
 
 <img src="assets/hero-en.svg?v=2" alt="Before: the agent has no context; after: it answers with the plan you agreed on last week" width="100%" />
 
-## Before vs after
+## The window you just closed? The new one remembers
 
 ```text
-# last week · one window, 40 turns deep
-you ▸ let's go with plan A
-pi  ▸ done, plan A it is
+# 15:20 · one window, just wrapped up
+you ▸ let's go with plan B — get it working first, then switch.
+pi  ▸ locked in: plan B, working first, switch after.
 
-# today · a brand-new window
+# 15:25 · brand-new window
+you ▸ where were we?
+pi  ▸ five minutes ago you settled on plan B: get it working first, then switch.
+
+# three days later · another new window
 you ▸ what was that plan we picked before?
-pi  ▸ last Wednesday, in the "pi-turn-memory" project: plan A — get it working first, then switch.
+pi  ▸ last Wednesday, in "pi-turn-memory": plan B — working first, then switch.
 ```
 
-Without it, that second exchange ends with "which plan? I have no context here — please re-explain"; with it, the agent digs out last week's card on its own — date and project included.
+Without it, both questions come back as "which plan? I have no context here — please re-explain". With it, you never even say "last time" — just "where were we?" and it picks up the thread.
 
 With it:
 
+- **Pick up minutes later** — "where were we?" or "continue what we just discussed" pulls up your last session; say "yesterday" or "last Wednesday" and it narrows by time window
 - **New windows pick up where you left off** — ask about last week's decision, get the answer with date and project
-- **Pick up minutes later** — say "where did we leave off?" or "continue what we just discussed" and it pulls up your last session; cards carry relative time ("3 minutes ago"), and "yesterday" / "last week" narrow by time window
 - **Remembering only the conclusion is enough** — wording changed or half forgotten, "what was that plan again?" still finds it
-- **Nothing to maintain** — no tagging, no notes; cards go in after every turn
+- **Nothing to maintain** — no tagging, no notes; even a bare "same as above" is expanded into a full sentence before it's stored
 - **Out of your way** — at most 2 storylines + 3 cards (~1100 chars) injected silently; nothing relevant → nothing injected
 - **A nudge when a session drifts** — switching topics pops up a nudge (suggesting `/new`); a separate permanent footer line shows turns / context usage
 
-On 935 real turns (205 sessions) and 48 questions with known answers (the author's own eval set, built from real sessions): **the turn you meant showed up within the top 5 in 94% of cases, at rank 1 in 79%**. Recall takes < 100ms.
-
-Recall is silent, so that 94% is also a **6% miss rate** — and you get no notice when that happens; it just acts like it never had the memory. To check: type `/turnmemory` for status, or just say "look up what we discussed about X" to search it by hand.
+On 935 real turns (205 sessions) and 48 questions with known answers (the author's own eval set, built from real sessions): **the turn you meant showed up within the top 5 in 94% of cases, at rank 1 in 79%**. A separate time-type set: pure cosine **0/6** → **6/6** now, with the top hit for 18 topic questions unchanged. Recall takes < 100ms. Recall is silent, so that 94% is also a **6% miss rate** — and you get no notice when that happens; it just acts like it never had the memory. To check: type `/turnmemory` for status, or just say "look up what we discussed about X" to search it by hand.
 
 > `pi-memory` stores *semantic* memory (facts / preferences / decisions). pi-turn-memory stores *episodic* memory (what we talked about, where we left it). They complement each other and coexist fine.
 
@@ -47,9 +47,7 @@ Recall is silent, so that 94% is also a **6% miss rate** — and you get no noti
 
 ## How to use it
 
-> Straight up: this is a tool for people **already using pi** (pi is the terminal app where programmers talk to a coding agent). If you only ever use a web chat assistant, this page isn't for you yet — feel free to close it.
-
-Prerequisites: **pi is installed** (this only works with pi). Plus two things:
+> Straight up: this is a tool for people **already using pi** (pi is the terminal app where programmers talk to a coding agent). If you only ever use a web chat assistant, this page isn't for you yet — feel free to close it. Prerequisites: **pi is installed** (this only works with pi), plus two things:
 
 - **LM Studio** (local model runner, recommended): `text-embedding-bge-m3`, about 0.6 GB — recall depends on it, **required**; for local summaries add `gemma-4-12b-coder-fable5-composer2.5` (about 6.7 GB, optional)
 - **Models must be downloaded first** — `lms load` only loads a model into memory, it does not download (the installer pulls the embedding model for you and tells you how to do it by hand if that fails)
@@ -93,7 +91,7 @@ A separate permanent footer line reads `session 32 turns · ctx 88k/128k 69% · 
 ## How it works (3 steps)
 
 1. After every turn → cut a **card**: your words + a self-contained summary (with bounded previous-turn context) → embed `words + summary`
-2. On your next question → embed it with the same model → recall **storylines** (narrative across turns) and **cards** in parallel → inject the matching summaries into the system prompt
+2. On your next question → embed it with the same model → recall **storylines** (narrative across turns) and **cards** in parallel → inject the matching summaries into the system prompt; questions with "just now / last time / yesterday" also take a **recency-first lane**
 3. Need detail → the agent calls `turn_memory_expand` for the original text
 
 Design details: [docs/DESIGN.md](docs/DESIGN.md) · experiment scripts: `phase0/`–`phase3/`
@@ -114,10 +112,7 @@ Same batch of 48 questions (the author's own eval set, built from real sessions,
 
 On the numbers: the 0.79 above is Hit@1 over all 48 questions; the 0.83 → 0.89 just below is the T1 batch alone (18 questions). Different question sets — don't compare them head-to-head.
 
-Two more beliefs the experiments overturned:
-
-- **The summarizer matters**: qwen3-4b → gemma-4-12b-coder lifted concat Hit@1 from 0.83 to 0.89
-- **Auto-pruning doesn't pay off**: pruning saved at most 4–15% of tokens — the real weight is the current task's tool output
+Two more beliefs the experiments overturned: the summarizer matters (qwen3-4b → gemma-4-12b-coder lifted concat Hit@1 from 0.83 to 0.89), and auto-pruning doesn't pay off (pruning saved at most 4–15% of tokens — the real weight is the current task's tool output).
 
 Full write-up, numbers and counter-examples: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) · model bake-off: [docs/MODELS.md](docs/MODELS.md)
 
@@ -131,8 +126,7 @@ Full write-up, numbers and counter-examples: [docs/EXPERIMENTS.md](docs/EXPERIME
 ## Uninstall / wipe
 
 ```bash
-rm ~/.pi/agent/extensions/turn-memory.ts   # remove the symlink
-rm -rf ~/.pi/turn-memory                   # remove the store
+rm ~/.pi/agent/extensions/turn-memory.ts && rm -rf ~/.pi/turn-memory   # symlink + store
 ```
 
 Then type `/reload` in pi (or restart) to take effect.
