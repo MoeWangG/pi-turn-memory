@@ -6,7 +6,7 @@ Cross-session **episodic memory** for pi (the terminal tool where you talk to a 
 
 [中文](README.md) · English
 
-<img src="assets/hero-en.svg?v=2" alt="Before: the agent has no context; after: it answers with the plan you agreed on last week" width="100%" />
+<img src="assets/hero-en.svg?v=3" alt="Before: the new window has no context; after: it answers the plan you settled on 5 minutes ago" width="100%" />
 
 ## The window you just closed? The new one remembers
 

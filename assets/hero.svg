@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="换个窗口，它还记得：左边新会话没有上下文，右边新会话答出了上周定的方案" font-family="ui-sans-serif,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="换个窗口，它还记得你刚才聊到哪儿：左边新会话没有上下文，右边新会话答出了 5 分钟前定的方案" font-family="ui-sans-serif,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0d1117"/>
@@ -13,8 +13,8 @@
   <rect width="1200" height="660" fill="url(#bg)"/>
 
   <!-- headline -->
-  <text x="60" y="88" font-size="42" font-weight="700" fill="#ffffff">换个窗口，它还记得。</text>
-  <text x="60" y="126" font-size="19" fill="#8b949e">pi-turn-memory — 给 pi 的跨会话记忆</text>
+  <text x="60" y="88" font-size="40" font-weight="700" fill="#ffffff">换个窗口，它还记得你刚才聊到哪儿。</text>
+  <text x="60" y="126" font-size="19" fill="#8b949e">pi-turn-memory — 给 pi 的跨会话记忆 · 刚聊完接着聊</text>
 
   <!-- ================= left window: without ================= -->
   <g>
@@ -23,11 +23,12 @@
     <circle cx="104" cy="192" r="5" fill="#484f58"/>
     <circle cx="122" cy="192" r="5" fill="#484f58"/>
     <text x="146" y="197" font-size="14" fill="#8b949e">新会话 · 没有它</text>
+    <text x="565" y="197" font-size="13" fill="#6e7681" text-anchor="end">15:25</text>
     <line x1="60" y1="214" x2="585" y2="214" stroke="#30363d"/>
 
     <!-- user bubble -->
-    <rect x="290" y="232" width="275" height="42" rx="14" fill="#1f6feb"/>
-    <text x="306" y="259" font-size="15" fill="#ffffff">之前定的那个方案是什么来着？</text>
+    <rect x="330" y="232" width="235" height="42" rx="14" fill="#1f6feb"/>
+    <text x="346" y="259" font-size="15" fill="#ffffff">我们刚刚聊到哪里了？</text>
 
     <!-- assistant bubble -->
     <rect x="80" y="290" width="392" height="76" rx="14" fill="#2a313c"/>
@@ -46,30 +47,32 @@
     <circle cx="659" cy="192" r="5" fill="#3fb950"/>
     <circle cx="677" cy="192" r="5" fill="#3fb950"/>
     <text x="701" y="197" font-size="14" fill="#3fb950">新会话 · 有了它</text>
+    <text x="1120" y="197" font-size="13" fill="#6e7681" text-anchor="end">15:25</text>
     <line x1="615" y1="214" x2="1140" y2="214" stroke="#2f6f4a"/>
 
     <!-- user bubble -->
-    <rect x="845" y="232" width="275" height="42" rx="14" fill="#1f6feb"/>
-    <text x="861" y="259" font-size="15" fill="#ffffff">之前定的那个方案是什么来着？</text>
+    <rect x="885" y="232" width="235" height="42" rx="14" fill="#1f6feb"/>
+    <text x="901" y="259" font-size="15" fill="#ffffff">我们刚刚聊到哪里了？</text>
 
     <!-- assistant bubble -->
     <rect x="635" y="290" width="430" height="76" rx="14" fill="#17352a"/>
-    <text x="655" y="322" font-size="15" fill="#e6f0e8">上周三定的：方案按 A 做，先跑通再换。</text>
-    <text x="655" y="348" font-size="14" fill="#7ee2a8">（还带是哪天、哪个项目）</text>
+    <text x="655" y="322" font-size="15" fill="#e6f0e8">5 分钟前定的：方案 B，先跑通再换。</text>
+    <text x="655" y="348" font-size="14" fill="#7ee2a8">（不用你说「上次」，它自己接上）</text>
 
     <!-- recalled card chip -->
-    <rect x="635" y="382" width="318" height="34" rx="17" fill="#1b2a22" stroke="#2ea043"/>
-    <text x="653" y="405" font-size="13" fill="#7ee2a8">召回卡片 · 2026-12-17 · pi-turn-memory</text>
+    <rect x="635" y="382" width="296" height="34" rx="17" fill="#1b2a22" stroke="#2ea043"/>
+    <text x="653" y="405" font-size="13" fill="#7ee2a8">召回卡片 · 5 分钟前 · pi-turn-memory</text>
 
     <text x="635" y="448" font-size="14" fill="#8b949e">→ 不用再贴背景，也不用翻记录</text>
   </g>
 
   <!-- ================= metrics footer ================= -->
   <line x1="60" y1="524" x2="1140" y2="524" stroke="#21262d"/>
-  <text x="60" y="566" font-size="17" fill="#c9d1d9">48 条真实提问：
-    <tspan fill="#3fb950" font-weight="600">前 5 条命中 94%</tspan>
+  <text x="60" y="566" font-size="17" fill="#c9d1d9">时间型提问：
+    <tspan fill="#3fb950" font-weight="600">纯余弦 0/6 → 现在 6/6</tspan>
     <tspan fill="#8b949e"> · </tspan>
-    <tspan fill="#3fb950" font-weight="600">第一名 79%</tspan>
-    <tspan fill="#8b949e"> · 一次召回 &lt; 100ms · 注入 ≤ 1100 字符 · 不相关就不注入</tspan>
+    <tspan fill="#c9d1d9">48 条真实提问前 5 条命中</tspan>
+    <tspan fill="#3fb950" font-weight="600"> 94%</tspan>
+    <tspan fill="#8b949e"> · 一次召回 &lt; 100ms · 不相关就不注入</tspan>
   </text>
 </svg>

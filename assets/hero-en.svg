@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Open a new window — it still remembers: left has no context, right answers with the plan you agreed on last week" font-family="ui-sans-serif,-apple-system,'Helvetica Neue','Segoe UI',Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Open a new window and it still knows where you left off: without it the new window has no context; with it, it answers the plan you settled on 5 minutes ago" font-family="ui-sans-serif,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0d1117"/>
@@ -12,8 +12,9 @@
 
   <rect width="1200" height="660" fill="url(#bg)"/>
 
-  <text x="60" y="88" font-size="40" font-weight="700" fill="#ffffff">Open a new window — it still remembers.</text>
-  <text x="60" y="126" font-size="19" fill="#8b949e">pi-turn-memory — cross-session memory for pi</text>
+  <!-- headline -->
+  <text x="60" y="88" font-size="34" font-weight="700" fill="#ffffff">Open a new window — it still knows where you left off.</text>
+  <text x="60" y="126" font-size="19" fill="#8b949e">pi-turn-memory — cross-session memory for pi · pick up minutes later</text>
 
   <!-- ================= left window: without ================= -->
   <g>
@@ -21,18 +22,21 @@
     <circle cx="86" cy="192" r="5" fill="#484f58"/>
     <circle cx="104" cy="192" r="5" fill="#484f58"/>
     <circle cx="122" cy="192" r="5" fill="#484f58"/>
-    <text x="146" y="197" font-size="14" fill="#8b949e">New session · without it</text>
+    <text x="146" y="197" font-size="14" fill="#8b949e">new window · without it</text>
+    <text x="565" y="197" font-size="13" fill="#6e7681" text-anchor="end">15:25</text>
     <line x1="60" y1="214" x2="585" y2="214" stroke="#30363d"/>
 
-    <rect x="290" y="232" width="275" height="42" rx="14" fill="#1f6feb"/>
-    <text x="306" y="259" font-size="15" fill="#ffffff">what was that plan we picked before?</text>
+    <!-- user bubble -->
+    <rect x="380" y="232" width="185" height="42" rx="14" fill="#1f6feb"/>
+    <text x="396" y="259" font-size="15" fill="#ffffff">where were we?</text>
 
+    <!-- assistant bubble -->
     <rect x="80" y="290" width="392" height="76" rx="14" fill="#2a313c"/>
     <text x="100" y="322" font-size="15" fill="#e6edf3">Which plan? I have no context here —</text>
     <text x="100" y="348" font-size="15" fill="#e6edf3">please re-explain…</text>
 
     <text x="80" y="398" font-size="14" fill="#8b949e">→ re-explain half an hour of background</text>
-    <text x="80" y="422" font-size="14" fill="#8b949e">→ or dig through 20 jsonl files</text>
+    <text x="80" y="422" font-size="14" fill="#8b949e">→ or grep 20 jsonl files and hope</text>
   </g>
 
   <!-- ================= right window: with ================= -->
@@ -42,28 +46,33 @@
     <circle cx="641" cy="192" r="5" fill="#3fb950"/>
     <circle cx="659" cy="192" r="5" fill="#3fb950"/>
     <circle cx="677" cy="192" r="5" fill="#3fb950"/>
-    <text x="701" y="197" font-size="14" fill="#3fb950">New session · with it</text>
+    <text x="701" y="197" font-size="14" fill="#3fb950">new window · with it</text>
+    <text x="1120" y="197" font-size="13" fill="#6e7681" text-anchor="end">15:25</text>
     <line x1="615" y1="214" x2="1140" y2="214" stroke="#2f6f4a"/>
 
-    <rect x="845" y="232" width="275" height="42" rx="14" fill="#1f6feb"/>
-    <text x="861" y="259" font-size="15" fill="#ffffff">what was that plan we picked before?</text>
+    <!-- user bubble -->
+    <rect x="935" y="232" width="185" height="42" rx="14" fill="#1f6feb"/>
+    <text x="951" y="259" font-size="15" fill="#ffffff">where were we?</text>
 
+    <!-- assistant bubble -->
     <rect x="635" y="290" width="430" height="76" rx="14" fill="#17352a"/>
-    <text x="655" y="322" font-size="15" fill="#e6f0e8">Last Wednesday: plan A — get it working first, then switch.</text>
-    <text x="655" y="348" font-size="14" fill="#7ee2a8">(with the date and the project it came from)</text>
+    <text x="655" y="322" font-size="15" fill="#e6f0e8">Five minutes ago: plan B — get it working first.</text>
+    <text x="655" y="348" font-size="14" fill="#7ee2a8">(you never even said "last time")</text>
 
-    <rect x="635" y="382" width="318" height="34" rx="17" fill="#1b2a22" stroke="#2ea043"/>
-    <text x="653" y="405" font-size="13" fill="#7ee2a8">recalled card · 2026-12-17 · pi-turn-memory</text>
+    <!-- recalled card chip -->
+    <rect x="635" y="382" width="352" height="34" rx="17" fill="#1b2a22" stroke="#2ea043"/>
+    <text x="653" y="405" font-size="13" fill="#7ee2a8">recalled card · 5 minutes ago · pi-turn-memory</text>
 
-    <text x="635" y="448" font-size="14" fill="#8b949e">→ no re-explaining, no digging</text>
+    <text x="635" y="448" font-size="14" fill="#8b949e">→ no re-briefing, no digging through logs</text>
   </g>
 
   <!-- ================= metrics footer ================= -->
   <line x1="60" y1="524" x2="1140" y2="524" stroke="#21262d"/>
-  <text x="60" y="566" font-size="17" fill="#c9d1d9">48 real questions:
-    <tspan fill="#3fb950" font-weight="600">top-5 hit 94%</tspan>
+  <text x="60" y="566" font-size="17" fill="#c9d1d9">time-type questions:
+    <tspan fill="#3fb950" font-weight="600">0/6 → 6/6</tspan>
     <tspan fill="#8b949e"> · </tspan>
-    <tspan fill="#3fb950" font-weight="600">rank-1 79%</tspan>
-    <tspan fill="#8b949e"> · recall &lt; 100ms · inject ≤ 1100 chars · nothing relevant → nothing injected</tspan>
+    <tspan fill="#c9d1d9">48 real questions, top 5 hit</tspan>
+    <tspan fill="#3fb950" font-weight="600"> 94%</tspan>
+    <tspan fill="#8b949e"> · recall &lt; 100ms · nothing relevant → nothing injected</tspan>
   </text>
 </svg>

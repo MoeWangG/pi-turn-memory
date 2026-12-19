@@ -6,7 +6,7 @@
 
 [English](README.en.md) · 中文
 
-<img src="assets/hero.svg?v=2" alt="以前：新窗口里它说「没有上下文」；现在：新窗口里它答得出上周定的方案" width="100%" />
+<img src="assets/hero.svg?v=3" alt="以前：新窗口里它说「没有上下文」；现在：新窗口里它答得出 5 分钟前定的方案" width="100%" />
 
 ## 刚关掉的窗口，新开的窗口记得
 
