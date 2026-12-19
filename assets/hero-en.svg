@@ -1,52 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="-apple-system, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
-  <rect width="1200" height="640" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Open a new window — it still remembers: left has no context, right answers with the plan you agreed on last week" font-family="ui-sans-serif,-apple-system,'Helvetica Neue','Segoe UI',Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2ea043" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#2ea043" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
 
-  <!-- ================= left: before ================= -->
-  <text x="56" y="56" font-size="22" font-weight="700" fill="#9a4a42">Before · without it</text>
+  <rect width="1200" height="660" fill="url(#bg)"/>
 
-  <rect x="56" y="76" width="500" height="74" rx="12" fill="#f4f6fa" stroke="#d9dfea"/>
-  <text x="76" y="104" font-size="15" font-weight="600" fill="#5b657a">Last week · one window, 40 turns deep</text>
-  <text x="76" y="130" font-size="15" fill="#7b8698">You: let's go with plan A　Agent: done, plan A it is</text>
+  <text x="60" y="88" font-size="40" font-weight="700" fill="#ffffff">Open a new window — it still remembers.</text>
+  <text x="60" y="126" font-size="19" fill="#8b949e">pi-turn-memory — cross-session memory for pi</text>
 
-  <line x1="306" y1="152" x2="306" y2="188" stroke="#c3cad8" stroke-width="2" stroke-dasharray="5 5"/>
-  <text x="318" y="176" font-size="14" fill="#9aa3b2">window closed</text>
+  <!-- ================= left window: without ================= -->
+  <g>
+    <rect x="60" y="164" width="525" height="316" rx="16" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <circle cx="86" cy="192" r="5" fill="#484f58"/>
+    <circle cx="104" cy="192" r="5" fill="#484f58"/>
+    <circle cx="122" cy="192" r="5" fill="#484f58"/>
+    <text x="146" y="197" font-size="14" fill="#8b949e">New session · without it</text>
+    <line x1="60" y1="214" x2="585" y2="214" stroke="#30363d"/>
 
-  <rect x="216" y="200" width="340" height="48" rx="14" fill="#eef2f8" stroke="#d9dfea"/>
-  <text x="234" y="230" font-size="16" fill="#1f2430">what was that plan we picked before?</text>
+    <rect x="290" y="232" width="275" height="42" rx="14" fill="#1f6feb"/>
+    <text x="306" y="259" font-size="15" fill="#ffffff">what was that plan we picked before?</text>
 
-  <rect x="56" y="262" width="500" height="104" rx="14" fill="#fdf3f2" stroke="#f0c8c4"/>
-  <text x="76" y="292" font-size="15" font-weight="600" fill="#a5463c">Agent</text>
-  <text x="76" y="320" font-size="16" fill="#8a3c33">Which plan? I have no context here —</text>
-  <text x="76" y="346" font-size="16" fill="#8a3c33">please re-explain…</text>
+    <rect x="80" y="290" width="392" height="76" rx="14" fill="#2a313c"/>
+    <text x="100" y="322" font-size="15" fill="#e6edf3">Which plan? I have no context here —</text>
+    <text x="100" y="348" font-size="15" fill="#e6edf3">please re-explain…</text>
 
-  <text x="56" y="404" font-size="15" fill="#7b8698">So you either re-explain half an hour of</text>
-  <text x="56" y="430" font-size="15" fill="#7b8698">background, or dig through 20 jsonl files.</text>
+    <text x="80" y="398" font-size="14" fill="#8b949e">→ re-explain half an hour of background</text>
+    <text x="80" y="422" font-size="14" fill="#8b949e">→ or dig through 20 jsonl files</text>
+  </g>
 
-  <!-- divider -->
-  <line x1="600" y1="40" x2="600" y2="452" stroke="#e1e7f0" stroke-width="2"/>
+  <!-- ================= right window: with ================= -->
+  <g>
+    <rect x="615" y="164" width="525" height="316" rx="16" fill="#121c17" stroke="#2f6f4a" stroke-width="1.5"/>
+    <rect x="615" y="164" width="525" height="316" rx="16" fill="url(#glow)"/>
+    <circle cx="641" cy="192" r="5" fill="#3fb950"/>
+    <circle cx="659" cy="192" r="5" fill="#3fb950"/>
+    <circle cx="677" cy="192" r="5" fill="#3fb950"/>
+    <text x="701" y="197" font-size="14" fill="#3fb950">New session · with it</text>
+    <line x1="615" y1="214" x2="1140" y2="214" stroke="#2f6f4a"/>
 
-  <!-- ================= right: after ================= -->
-  <text x="632" y="56" font-size="22" font-weight="700" fill="#2f7d5b">After · with pi-turn-memory</text>
+    <rect x="845" y="232" width="275" height="42" rx="14" fill="#1f6feb"/>
+    <text x="861" y="259" font-size="15" fill="#ffffff">what was that plan we picked before?</text>
 
-  <rect x="632" y="76" width="500" height="44" rx="12" fill="#f2f8f4" stroke="#bfdfcd"/>
-  <text x="652" y="104" font-size="15" font-weight="600" fill="#2f7d5b">Today · a brand-new window</text>
+    <rect x="635" y="290" width="430" height="76" rx="14" fill="#17352a"/>
+    <text x="655" y="322" font-size="15" fill="#e6f0e8">Last Wednesday: plan A — get it working first, then switch.</text>
+    <text x="655" y="348" font-size="14" fill="#7ee2a8">(with the date and the project it came from)</text>
 
-  <rect x="792" y="136" width="340" height="48" rx="14" fill="#eef2f8" stroke="#d9dfea"/>
-  <text x="810" y="166" font-size="16" fill="#1f2430">what was that plan we picked before?</text>
+    <rect x="635" y="382" width="318" height="34" rx="17" fill="#1b2a22" stroke="#2ea043"/>
+    <text x="653" y="405" font-size="13" fill="#7ee2a8">recalled card · 2026-12-17 · pi-turn-memory</text>
 
-  <rect x="632" y="198" width="500" height="118" rx="14" fill="#e8f4ec" stroke="#8fc3a4"/>
-  <text x="652" y="228" font-size="15" font-weight="600" fill="#1f6b46">Agent</text>
-  <text x="652" y="256" font-size="16" fill="#1f2430">Last Wednesday, in the "pi-turn-memory" project:</text>
-  <text x="652" y="282" font-size="16" fill="#1f2430">plan A — get it working first, then switch.</text>
-  <text x="652" y="304" font-size="14" fill="#2f7d5b">(with the date and the project it came from)</text>
+    <text x="635" y="448" font-size="14" fill="#8b949e">→ no re-explaining, no digging</text>
+  </g>
 
-  <text x="632" y="350" font-size="15" fill="#7b8698">What it remembers:</text>
-  <text x="632" y="378" font-size="15" fill="#1f2430">· last week's decision, and the conclusion</text>
-  <text x="632" y="404" font-size="15" fill="#1f2430">· how a topic evolved over many turns</text>
-  <text x="632" y="430" font-size="15" fill="#1f2430">· a nudge when a session has drifted: time for /new</text>
-
-  <!-- ================= bottom metrics ================= -->
-  <rect x="56" y="480" width="1088" height="100" rx="14" fill="#eef6f1" stroke="#bfdfcd"/>
-  <text x="80" y="518" font-size="19" font-weight="600" fill="#1f6b46">48 real questions: the turn you meant showed up in the top 5 94% of the time, at #1 79%</text>
-  <text x="80" y="552" font-size="16" fill="#3b4456">recall &lt; 100ms　·　injected text ≤ 1100 chars　·　nothing relevant → nothing injected</text>
+  <!-- ================= metrics footer ================= -->
+  <line x1="60" y1="524" x2="1140" y2="524" stroke="#21262d"/>
+  <text x="60" y="566" font-size="17" fill="#c9d1d9">48 real questions:
+    <tspan fill="#3fb950" font-weight="600">top-5 hit 94%</tspan>
+    <tspan fill="#8b949e"> · </tspan>
+    <tspan fill="#3fb950" font-weight="600">rank-1 79%</tspan>
+    <tspan fill="#8b949e"> · recall &lt; 100ms · inject ≤ 1100 chars · nothing relevant → nothing injected</tspan>
+  </text>
 </svg>
