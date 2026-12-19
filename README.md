@@ -6,7 +6,7 @@ pi 的跨会话**情景记忆**扩展：每轮对话存成一张卡片（你的�
 
 [English](README.en.md) · 中文
 
-<img src="assets/hero.svg" alt="以前：新窗口里它说「没有上下文」；现在：新窗口里它答得出上周定的方案" width="100%" />
+<img src="assets/hero.svg?v=2" alt="以前：新窗口里它说「没有上下文」；现在：新窗口里它答得出上周定的方案" width="100%" />
 
 ---
 

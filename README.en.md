@@ -6,7 +6,7 @@ A cross-session **episodic memory** extension for pi: every turn becomes a card 
 
 [中文](README.md) · English
 
-<img src="assets/hero-en.svg" alt="Before: the agent has no context; after: it answers with the plan you agreed on last week" width="100%" />
+<img src="assets/hero-en.svg?v=2" alt="Before: the agent has no context; after: it answers with the plan you agreed on last week" width="100%" />
 
 ---
 
