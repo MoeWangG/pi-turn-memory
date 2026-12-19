@@ -8,20 +8,22 @@
 
 ---
 
-## Before, and after
+## Before vs after
 
-**Before**: you're 40 turns deep in one window and afraid to close it — you know the background dies with it. Close it anyway, and the next morning you ask "what was that plan we picked before?" and get back "which plan? I have no context here — please re-explain".
+```text
+# last week · one window, 40 turns deep
+you ▸ let's go with plan A
+pi  ▸ done, plan A it is
 
-So you either re-explain half an hour of background, or dig through 20 jsonl files and hope. No keyword, no date — just eyeballs. And even when you find it, pasting the wrong part poisons the answer: we measured that prefixing a question with 3 unrelated old turns (+569 tokens) makes **57% of answers worse**. Pasting the whole thing isn't cheap either — a real session averages **50k tokens of context per call**, half of it topics that were finished long ago.
+# today · a brand-new window
+you ▸ what was that plan we picked before?
+pi  ▸ last Wednesday, in the "pi-turn-memory" project: plan A — get it working first, then switch.
+```
 
-**After**, you just ask in a fresh window:
+Without it, that second exchange ends with "which plan? I have no context here — please re-explain".
+So you re-explain half an hour of background, or dig through 20 jsonl files and hope — and pasting the wrong part is worse: 3 unrelated old turns (+569 tokens) made **57% of answers worse**. Pasting all of it isn't cheap either: a real session averages **50k tokens of context per call**, half of it topics that were done long ago.
 
-> **You**: what was that plan we picked before?
-> **It**: last Wednesday, in the "pi-turn-memory" project: plan A — get it working first, then switch.
-
-*(Not a better memory — that card was simply pulled in with your question.)*
-
-What you get:
+With it:
 
 - **New windows pick up where you left off** — ask about last week's decision, get the answer with date and project
 - **Remembering only the conclusion is enough** — different wording, half-forgotten details
