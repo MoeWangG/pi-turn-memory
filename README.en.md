@@ -27,6 +27,7 @@ Without it, that second exchange ends with "which plan? I have no context here �
 With it:
 
 - **New windows pick up where you left off** — ask about last week's decision, get the answer with date and project
+- **Pick up minutes later** — say "where did we leave off?" or "continue what we just discussed" and it pulls up your last session; cards carry relative time ("3 minutes ago"), and "yesterday" / "last week" narrow by time window
 - **Remembering only the conclusion is enough** — wording changed or half forgotten, "what was that plan again?" still finds it
 - **Nothing to maintain** — no tagging, no notes; cards go in after every turn
 - **Out of your way** — at most 2 storylines + 3 cards (~1100 chars) injected silently; nothing relevant → nothing injected

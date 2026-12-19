@@ -75,6 +75,15 @@ const MIN_SCORE = 0.60;     // 低于这个余弦相似度认为是噪声（Phas
 const STORY_TOP_K = 2;      // 注入几条故事线
 const STORY_MIN_SCORE = 0.55;
 
+// A. 全局时间系数：score = 余弦 + ε·exp(-age/τ)。ε 取小值只做轻微加权，避免「翻旧账」被最近卡片挤掉
+//    （18 条 eval 实测：ε=0.03 不改变 @1/@3/@5；ε≥0.10 开始掉 @1）
+const RECENCY_ALPHA = Number(process.env.PTM_RECENCY_ALPHA ?? 0.03);
+const RECENCY_TAU_DAYS = Number(process.env.PTM_RECENCY_TAU ?? 1);
+// B. 时间意图通道：查询带「刚刚/继续/上次/昨天…」时额外走时间优先召回（见 timeLaneHits）
+const TIME_TOP_K = 2;
+const TIME_ALPHA = Number(process.env.PTM_TIME_ALPHA ?? 0.12); // 「上次/上回」用的强时间加权
+const TIME_DAY_MIN_COS = 0.35; // 时间窗内放宽余弦门槛（「昨天聊了什么」本身余弦就低）
+
 // Phase 3：session 内话题漂移检测（只提示，不自动改 context）
 const DRIFT_OFF = process.env.PTM_DRIFT_OFF === "1";
 const DRIFT_MIN_SIM = Number(process.env.PTM_DRIFT_MIN_SIM ?? 0.45); // 与前 3 轮 prompt 最高相似度低于它就提示
@@ -104,7 +113,10 @@ type TurnRec = {
   purpose?: string;
   claims?: string[];
   summary_model?: string;
+  user_raw?: string; // 用户原话（user 可能被括号补全过指代）
 };
+
+type Hit = { rec: TurnRec; score: number; lane?: "recent" | "day" }; // lane=时间通道来的
 
 type StoryRec = {
   id: string;
@@ -341,16 +353,143 @@ async function recall(query: string, k = TOP_K): Promise<Array<{ rec: TurnRec; s
   return qv ? recallByVec(normalize(qv), k) : [];
 }
 
-function recallByVec(nq: Float32Array, k = TOP_K): Array<{ rec: TurnRec; score: number }> {
+// ---------- 时间：相对时间 + 时间意图 ----------
+
+function recencyBonus(ts: string): number {
+  const t = Date.parse(ts);
+  if (!Number.isFinite(t)) return 0;
+  const ageDays = Math.max(0, (Date.now() - t) / 86_400_000);
+  return Math.exp(-ageDays / RECENCY_TAU_DAYS);
+}
+
+/** C. 相对时间：刚刚 / 3 分钟前 / 2 小时前 / 昨天 / 5 天前 / 2026-12-01 */
+function fmtRelTime(ts: string): string {
+  const t = Date.parse(ts);
+  const diff = Date.now() - t;
+  if (!Number.isFinite(t) || diff < 0) return ts ? ts.slice(0, 10) : "";
+  if (diff < 60_000) return "刚刚";
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} 小时前`;
+  if (diff < 172_800_000) return "昨天";
+  if (diff < 30 * 86_400_000) return `${Math.floor(diff / 86_400_000)} 天前`;
+  return ts.slice(0, 10);
+}
+
+type TimeIntent = { kind: "resume" | "past" | "day"; label?: string; from?: number; to?: number };
+
+const RESUME_RE = /刚刚|刚才|刚聊|刚说|刚问|接着聊|接着|继续聊|继续说|继续|聊到哪|说到哪|前面聊/;
+const PAST_RE = /上次|上回|上一次|之前那次|最近一次/;
+
+function dayStart(d: Date): number {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x.getTime();
+}
+
+/** B. 从查询里识别时间意图；不是时间型查询返回 null（保持纯余弦） */
+function detectTimeIntent(q: string): TimeIntent | null {
+  const s = q.trim();
+  if (!s) return null;
+  if (RESUME_RE.test(s)) return { kind: "resume", label: "刚刚/继续" };
+  if (PAST_RE.test(s)) return { kind: "past", label: "上次" };
+  const now = new Date();
+  const t0 = dayStart(now);
+  const md = s.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/);
+  if (md) {
+    const from = new Date(now.getFullYear(), Number(md[1]) - 1, Number(md[2])).getTime();
+    return { kind: "day", label: `${md[1]}月${md[2]}日`, from, to: from + 86_400_000 };
+  }
+  if (/大前天/.test(s)) return { kind: "day", label: "大前天", from: t0 - 3 * 86_400_000, to: t0 - 2 * 86_400_000 };
+  if (/前天/.test(s)) return { kind: "day", label: "前天", from: t0 - 2 * 86_400_000, to: t0 - 86_400_000 };
+  if (/昨天|昨日/.test(s)) return { kind: "day", label: "昨天", from: t0 - 86_400_000, to: t0 };
+  if (/今天|今日/.test(s)) return { kind: "day", label: "今天", from: t0, to: t0 + 86_400_000 };
+  if (/上周|上星期/.test(s)) return { kind: "day", label: "上周", from: t0 - 7 * 86_400_000, to: t0 };
+  if (/这周|本周/.test(s)) return { kind: "day", label: "本周", from: t0 - 6 * 86_400_000, to: t0 + 86_400_000 };
+  if (/最近|前几天/.test(s)) return { kind: "day", label: "最近7天", from: t0 - 7 * 86_400_000, to: Date.now() + 86_400_000 };
+  return null;
+}
+
+function recallByVec(nq: Float32Array, k = TOP_K, excludeSession?: string): Hit[] {
   if (!vecs || vecs.size === 0) return [];
-  const out: Array<{ rec: TurnRec; score: number }> = [];
+  const out: Array<Hit & { adj: number }> = [];
   for (const [id, v] of vecs) {
     const rec = turns!.get(id);
     if (!rec) continue;
-    out.push({ rec, score: dot(nq, v) });
+    if (excludeSession && rec.session_id === excludeSession) continue; // 本会话的卡已在上下文里
+    const cos = dot(nq, v);
+    out.push({ rec, score: cos, adj: cos + RECENCY_ALPHA * recencyBonus(rec.ts) });
   }
-  out.sort((a, b) => b.score - a.score);
-  return out.filter((x) => x.score >= MIN_SCORE).slice(0, k);
+  out.sort((a, b) => b.adj - a.adj);
+  return out
+    .filter((x) => x.score >= MIN_SCORE)
+    .slice(0, k)
+    .map(({ rec, score }) => ({ rec, score }));
+}
+
+function recentCards(excludeSession: string | undefined, k: number): TurnRec[] {
+  // 每个会话只取最新一张（「刚刚聊到哪里」想要的是上一段对话的结尾，不是同一段的两张）
+  const seen = new Set<string>();
+  const out: TurnRec[] = [];
+  const sorted = [...(turns?.values() ?? [])]
+    .filter((r) => r.session_id !== excludeSession)
+    .sort((a, b) => (a.ts < b.ts ? 1 : -1));
+  for (const r of sorted) {
+    if (seen.has(r.session_id)) continue;
+    seen.add(r.session_id);
+    out.push(r);
+    if (out.length >= k) break;
+  }
+  return out;
+}
+
+/** B. 时间通道：返回按时间优先召回的卡片 */
+function timeLaneHits(nq: Float32Array, intent: TimeIntent, excludeSession: string | undefined, k = TIME_TOP_K): Hit[] {
+  if (!turns) return [];
+  const cosOf = (id: string) => {
+    const v = vecs?.get(id);
+    return v ? dot(nq, v) : 0;
+  };
+  if (intent.kind === "resume") {
+    // 「刚刚/继续/聊到哪」：时间优先，直接取最近几张卡（余弦只用于展示，不参与筛选）
+    return recentCards(excludeSession, k).map((rec) => ({ rec, score: cosOf(rec.id), lane: "recent" as const }));
+  }
+  if (intent.kind === "past") {
+    // 「上次/上回」：强时间加权的余弦（有点话题指向又不至于翻出 100 天前的）
+    const now = Date.now();
+    const out: Array<Hit & { adj: number }> = [];
+    for (const [id, v] of vecs ?? []) {
+      const rec = turns.get(id);
+      if (!rec || rec.session_id === excludeSession) continue;
+      const cos = dot(nq, v);
+      if (cos < TIME_DAY_MIN_COS) continue;
+      const ageDays = Math.max(0, (now - Date.parse(rec.ts)) / 86_400_000);
+      out.push({ rec, score: cos, lane: "recent", adj: cos + TIME_ALPHA * Math.exp(-ageDays / RECENCY_TAU_DAYS) });
+    }
+    out.sort((a, b) => b.adj - a.adj);
+    return out.slice(0, k).map(({ rec, score, lane }) => ({ rec, score, lane }));
+  }
+  // 绝对时间窗（今天/昨天/上周/N月N日）：窗内按余弦排，窗内没主题词就按时间
+  const from = intent.from ?? 0;
+  const to = intent.to ?? Date.now() + 86_400_000;
+  const inWin: Array<Hit & { adj: number }> = [];
+  for (const [id, v] of vecs ?? []) {
+    const rec = turns.get(id);
+    if (!rec || rec.session_id === excludeSession) continue;
+    const t = Date.parse(rec.ts);
+    if (!(t >= from && t < to)) continue;
+    const cos = dot(nq, v);
+    if (cos < TIME_DAY_MIN_COS) continue;
+    inWin.push({ rec, score: cos, lane: "day", adj: cos });
+  }
+  if (!inWin.length) {
+    for (const rec of turns.values()) {
+      if (rec.session_id === excludeSession) continue;
+      const t = Date.parse(rec.ts);
+      if (t >= from && t < to) inWin.push({ rec, score: cosOf(rec.id), lane: "day", adj: 0 });
+    }
+  }
+  inWin.sort((a, b) => b.adj - a.adj || (a.rec.ts < b.rec.ts ? 1 : -1));
+  return inWin.slice(0, k).map(({ rec, score, lane }) => ({ rec, score, lane }));
 }
 
 async function recallStories(query: string, k = STORY_TOP_K): Promise<Array<{ st: StoryRec; score: number }>> {
@@ -372,7 +511,7 @@ function recallStoriesByVec(nq: Float32Array, k = STORY_TOP_K): Array<{ st: Stor
 }
 
 function fmtStory(st: StoryRec, score: number, idx?: number): string {
-  const head = `${idx ? idx + ". " : ""}[故事线 · ${st.ts_start}→${st.ts_end} · ${st.n} 段 · ${st.project}] (${score.toFixed(2)}) id=${st.id} ${st.title}`;
+  const head = `${idx ? idx + ". " : ""}[故事线 · ${fmtDate(st.ts_start)}→${fmtRelTime(st.ts_end)} · ${st.n} 段 · ${st.project}] (${score.toFixed(2)}) id=${st.id} ${st.title}`;
   return `${head}\n   ${st.abstract.slice(0, 260)}`;
 }
 
@@ -381,8 +520,9 @@ function fmtDate(ts: string): string {
   return ts.slice(0, 10);
 }
 
-function fmtHit(rec: TurnRec, score: number, idx?: number): string {
-  const head = `[${fmtDate(rec.ts)} · ${rec.project || "?"}] (${score.toFixed(2)}) id=${rec.id}`;
+function fmtHit(rec: TurnRec, score: number, idx?: number, lane?: "recent" | "day"): string {
+  const tag = lane === "recent" ? " · 时间优先" : lane === "day" ? " · 时间窗" : "";
+  const head = `[${fmtRelTime(rec.ts)} · ${rec.project || "?"}] (${score.toFixed(2)}${tag}) id=${rec.id}`;
   const body = (rec.summary || rec.user.replace(/\s+/g, " ")).slice(0, 240);
   return `${idx ? idx + ". " : ""}${head}\n   ${body}`;
 }
@@ -451,12 +591,16 @@ function updateStatus(ctx: any): void {
 }
 
 function formatInjectBlock(
-  hits: Array<{ rec: TurnRec; score: number }>,
+  hits: Hit[],
   slHits: Array<{ st: StoryRec; score: number }> = [],
 ): string {
+  const lanes = hits.filter((h) => h.lane);
   const lines: string[] = [
     "## 以往对话召回（pi-turn-memory）",
-    "下面是向量检索到的、可能相关的历史记录。故事线是同一件事的多次对话汇总（先看这个）；卡片是单轮问答。相关就拿来用；要原话/细节用 turn_memory_expand(id)；不相关直接忽略，别硬凑。",
+    "下面是检索到的、可能相关的历史记录。故事线是同一件事的多次对话汇总（先看这个）；卡片是单轮问答。方括号里是「多久以前 · 项目」。相关就拿来用；要原话/细节用 turn_memory_expand(id)；不相关直接忽略，别硬凑。" +
+      (lanes.length
+        ? `\n（本轮提问带时间指向，前 ${lanes.length} 条按时间优先召回：排最前的就是最近刚聊过的，可直接接上。）`
+        : ""),
   ];
   let used = lines.join("\n").length;
   const covered = new Set<string>();
@@ -470,7 +614,7 @@ function formatInjectBlock(
   let ci = 1;
   hits.forEach((h) => {
     if (covered.has(h.rec.id)) return; // 已被故事线覆盖，不重复贴
-    const line = fmtHit(h.rec, h.score, ci++);
+    const line = fmtHit(h.rec, h.score, ci++, h.lane);
     if (used + line.length > INJECT_MAX_CHARS) return;
     lines.push(line);
     used += line.length;
@@ -484,6 +628,8 @@ const SUMMARY_SYSTEM = `你是对话切片标注器。给你「上一轮上下�
 要求：
 1. summary 必须自包含：不看原文也能懂，写清用户要做什么、得出什么结论/决定，60~120 字，陈述句。
    禁止「用户提问了X，助手回答了Y」这种空壳；要写内容和结论。
+   **若本轮用户提问是指代/省略（「同上」「继续」「按这个来」「那个」「嗯」等），必须结合上一轮上下文把指代对象写全**，
+   禁止在 summary / question 里出现未解释的「同上」「继续」「按上面说的」。
 2. question 写用户真正想解决的问题；purpose 写他为什么要做（动机/目标）。
 3. claims 是本轮的结论、论点或关键事实，0~3 条，每条≤40 字。
 4. subject 是主体/项目/对象（≤20 字）。
@@ -620,6 +766,34 @@ function extractTurn(messages: readonly any[]): { user: string; assistant: strin
   return { user, assistant: parts.join("\n").trim(), toolCalls };
 }
 
+// ---------- 卡片文本自包含（指代补全 / 内部 prompt 过滤） ----------
+
+// pi 自己的工具 prompt（会话命名/摘要整理）不是用户对话，不入卡
+const UTILITY_PROMPT_RE =
+  /^(给下面这段对话起一个会话名|给这段对话起|把下面这段对话整理成|把这段对话整理成|把下面这段对话总结|总结下面这段对话|为下面这段对话)/;
+
+const ANAPHORA_RE = /^(同上|如上|一样|同上所述|继续|接着|按这个|按上面|就这么办|照做|执行|好吧?|行|可以|嗯+|是的?|对|好|go|ok|okay)+[。.!！?？~…\s]*$/i;
+const ANAPHORA_HEAD_RE = /^(同上|如上|那个|这个|它|上面那个|楼上|刚才那个|上一个)/;
+
+function isAnaphoric(user: string): boolean {
+  const s = user.trim();
+  if (!s) return false;
+  if (s.length <= 14 && ANAPHORA_RE.test(s)) return true;
+  return s.length <= 30 && ANAPHORA_HEAD_RE.test(s);
+}
+
+/** 把「同上」「继续」这类指代补成自包含的索引文本：「同上（指：上一轮摘要）」 */
+function expandUserText(user: string, prev?: TurnRec): string {
+  if (!prev || !isAnaphoric(user)) return user;
+  const ref = [prev.subject, prev.summary || prev.question || prev.user]
+    .filter(Boolean)
+    .join("：")
+    .replace(/\s+/g, " ")
+    .slice(0, 80);
+  if (!ref) return user;
+  return `${user.trim()}（指：${ref}）`;
+}
+
 function prevTurnOf(sessionId: string, beforeId: string): TurnRec | undefined {
   if (!turns) return undefined;
   const cands = [...turns.values()].filter((r) => r.session_id === sessionId && r.id !== beforeId);
@@ -655,17 +829,24 @@ export default function turnMemoryExtension(pi: ExtensionAPI) {
           const [qv] = await embed([prompt.slice(0, 1500)]);
           if (!qv) return null;
           const nq = normalize(qv);
-          const [hits, slHits] = [recallByVec(nq, TOP_K), recallStoriesByVec(nq, STORY_TOP_K)];
+          const sid = ctx?.sessionManager?.getSessionId?.();
+          const intent = detectTimeIntent(prompt);
+          const lane = intent ? timeLaneHits(nq, intent, sid, TIME_TOP_K) : [];
+          const cosine = recallByVec(nq, TOP_K, sid);
+          const seen = new Set(lane.map((h) => h.rec.id));
+          const hits: Hit[] = [...lane, ...cosine.filter((h) => !seen.has(h.rec.id))].slice(0, TOP_K);
+          const slHits = recallStoriesByVec(nq, STORY_TOP_K);
           return { hits, slHits, nq };
         })(),
         RECALL_TIMEOUT_MS,
-        null as null | { hits: Array<{ rec: TurnRec; score: number }>; slHits: Array<{ st: StoryRec; score: number }>; nq: Float32Array },
+        null as null | { hits: Hit[]; slHits: Array<{ st: StoryRec; score: number }>; nq: Float32Array },
       );
       if (!res) return;
       // Phase 3：话题漂移检测（用同一个向量，零额外成本）
       if (!DRIFT_OFF) detectDrift(res.nq, prompt, ctx);
       if (!res.hits.length && !res.slHits.length) return;
-      return { systemPrompt: `${event.systemPrompt}\n\n${formatInjectBlock(res.hits, res.slHits)}` };
+      // 注入到本轮 user 消息之后（custom message），不改 system prompt，避免打断前缀缓存
+      return { message: { customType: "pi-turn-memory-recall", content: formatInjectBlock(res.hits, res.slHits), display: false } };
     } catch (e: any) {
       console.error("[turn-memory] 召回异常:", e?.message ?? e);
     }
@@ -678,6 +859,7 @@ export default function turnMemoryExtension(pi: ExtensionAPI) {
       await ensureLoaded();
       const t = extractTurn((event as any).messages ?? []);
       if (!t) return;
+      if (UTILITY_PROMPT_RE.test(t.user)) return; // 内部工具 prompt 不入卡
       const sessionId = ctx.sessionManager?.getSessionId?.() ?? "unknown";
       const key = dupKey(sessionId, t.user, t.assistant);
       if (seenKeys!.has(key)) return; // 重试/重复触发
@@ -693,6 +875,12 @@ export default function turnMemoryExtension(pi: ExtensionAPI) {
         tool_calls: t.toolCalls,
       };
       const prev = prevTurnOf(sessionId, rec.id);
+      // 指代补全：「同上」「继续」存成「同上（指：上一轮…）」，保证索引文本自包含
+      const expanded = expandUserText(t.user, prev);
+      if (expanded !== t.user) {
+        rec.user_raw = t.user.slice(0, 4000);
+        rec.user = expanded.slice(0, 4000);
+      }
       await appendTurn(rec);
 
       // 先用原话向量顶上，保证立刻可召回
@@ -739,15 +927,28 @@ export default function turnMemoryExtension(pi: ExtensionAPI) {
       },
       required: ["query"],
     } as any,
-    execute: async (_id, params) => {
+    execute: async (_id, params, _signal, _onUpdate, execCtx) => {
       try {
         const q = String(params.query ?? "");
         const n = Number(params.n ?? 5) || 5;
-        const [hits, slHits] = await Promise.all([recall(q, n), recallStories(q, 2)]);
+        const sid = (execCtx as any)?.sessionManager?.getSessionId?.();
+        const intent = detectTimeIntent(q);
+        let hits: Hit[];
+        if (intent) {
+          const [qv] = await embed([q.slice(0, 1500)]);
+          const nq = qv ? normalize(qv) : null;
+          const lane = nq ? timeLaneHits(nq, intent, sid, Math.max(TIME_TOP_K, n)) : [];
+          const cosine = nq ? recallByVec(nq, n, sid) : [];
+          const seen = new Set(lane.map((h) => h.rec.id));
+          hits = [...lane, ...cosine.filter((h) => !seen.has(h.rec.id))].slice(0, n);
+        } else {
+          hits = await recall(q, n);
+        }
+        const slHits = await recallStories(q, 2);
         if (!hits.length && !slHits.length) return textResult("没有找到相关的历史对话卡片。");
         const parts: string[] = [];
         if (slHits.length) parts.push("相关故事线：\n" + slHits.map((h, i) => fmtStory(h.st, h.score, i + 1)).join("\n"));
-        if (hits.length) parts.push("相关历史对话卡片：\n" + hits.map((h, i) => fmtHit(h.rec, h.score, i + 1)).join("\n"));
+        if (hits.length) parts.push("相关历史对话卡片：\n" + hits.map((h, i) => fmtHit(h.rec, h.score, i + 1, h.lane)).join("\n"));
         return textResult(parts.join("\n\n"));
       } catch (e: any) {
         return textResult(`检索失败: ${e?.message ?? e}`);
@@ -784,9 +985,11 @@ export default function turnMemoryExtension(pi: ExtensionAPI) {
       if (!rec) return textResult(`没找到卡片 ${params.id}`);
       const n = Number(params.chars ?? 1500) || 1500;
       const parts = [
-        `id=${rec.id}  ${fmtDate(rec.ts)}  ${rec.project}`,
+        `id=${rec.id}  ${fmtRelTime(rec.ts)}  ${rec.project}`,
         rec.summary ? `摘要：${rec.summary}` : "",
-        `用户：${rec.user.slice(0, 500)}`,
+        rec.user_raw && rec.user_raw !== rec.user
+          ? `用户原话：${rec.user_raw.slice(0, 500)}\n（指代已补全：${rec.user.slice(0, 500)}）`
+          : `用户：${rec.user.slice(0, 500)}`,
         `助手：${rec.assistant.slice(0, n)}`,
       ].filter(Boolean);
       return textResult(parts.join("\n\n"));
